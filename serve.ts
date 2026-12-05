@@ -1,33 +1,58 @@
-// serve.ts — tiny static server for the game during local playtesting.
-// Serves game/ on http://localhost:8080. Standard library only.
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
+// SLINGSHOT THE VEIL — serve.ts (dev only, Node 22, stdlib only)
+// A tiny static server for local testing: `node serve.ts` serves game/
+// on http://localhost:8080 (or --port <n>). It serves only files under
+// game/, sends the MIME types a browser game needs, and does nothing else.
 
-const rootDir = dirname(fileURLToPath(import.meta.url));
-const gameDir = join(rootDir, "game");
-const types: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".mjs": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
+import { createReadStream, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
+const portArg = process.argv.indexOf('--port');
+const port = portArg === -1 ? 8080 : Number(process.argv[portArg + 1]) || 8080;
+
+const MIME: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
 };
 
-const server = createServer(async (req, res) => {
-  const path = req.url === "/" ? "/index.html" : (req.url || "/index.html").split("?")[0];
+createServer((request, response) => {
+  const url = new URL(request.url ?? '/', 'http://localhost');
+  let pathname = url.pathname;
   try {
-    const data = await readFile(join(gameDir, decodeURIComponent(path)));
-    res.writeHead(200, { "content-type": types[extname(path)] || "application/octet-stream" });
-    res.end(data);
+    pathname = decodeURIComponent(pathname);
   } catch {
-    res.writeHead(404);
-    res.end("not found");
+    response.writeHead(400).end('bad request');
+    return;
   }
+  if (pathname.endsWith('/')) pathname += 'index.html';
+  const file = resolve(join(root, normalize(pathname)));
+  if (file !== root && !file.startsWith(root + sep)) {
+    response.writeHead(403).end('forbidden');
+    return;
+  }
+  let size: number;
+  try {
+    const stats = statSync(file);
+    if (!stats.isFile()) throw new Error('not a file');
+    size = stats.size;
+  } catch {
+    response.writeHead(404).end('not found');
+    return;
+  }
+  response.writeHead(200, {
+    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
+    'content-length': size,
+    'cache-control': 'no-store',
+  });
+  createReadStream(file).pipe(response);
+}).listen(port, '127.0.0.1', () => {
+  console.log(`SLINGSHOT THE VEIL — game/ is on http://localhost:${port}`);
 });
-
-server.listen(8080, () => console.log("KESTREL REACH at http://localhost:8080"));
