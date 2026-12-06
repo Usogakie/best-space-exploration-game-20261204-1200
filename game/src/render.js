@@ -161,27 +161,27 @@ function drawShip(ctx, ship, time) {
   ctx.rotate(ship.angle);
   // Engine flame when thrusting.
   if (ship.thrusting) {
-    const flick = 14 + Math.sin(time * 40) * 5;
+    const flick = 22 + Math.sin(time * 40) * 8;
     ctx.fillStyle = '#ff9a3c';
     ctx.beginPath();
-    ctx.moveTo(-10, 5);
-    ctx.lineTo(-10 - flick, 0);
-    ctx.lineTo(-10, -5);
+    ctx.moveTo(-16, 8);
+    ctx.lineTo(-16 - flick, 0);
+    ctx.lineTo(-16, -8);
     ctx.closePath();
     ctx.fill();
   }
   // Kestrel silhouette: a swept dart.
   ctx.fillStyle = '#e8f1ff';
   ctx.beginPath();
-  ctx.moveTo(16, 0);
-  ctx.lineTo(-10, -9);
-  ctx.lineTo(-5, 0);
-  ctx.lineTo(-10, 9);
+  ctx.moveTo(26, 0);
+  ctx.lineTo(-16, -14);
+  ctx.lineTo(-8, 0);
+  ctx.lineTo(-16, 14);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#38bdf8';
   ctx.beginPath();
-  ctx.arc(4, 0, 3.5, 0, Math.PI * 2);
+  ctx.arc(6, 0, 5.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -240,7 +240,7 @@ function drawHud(ctx, state, view) {
   ctx.textAlign = 'left';
   // Top-left status panel.
   ctx.fillStyle = 'rgba(6,10,24,0.78)';
-  roundRect(ctx, 12, 12, 268, 132, 10);
+  roundRect(ctx, 12, 12, 372, 132, 10);
   ctx.fill();
   ctx.strokeStyle = 'rgba(148,163,184,0.4)';
   ctx.stroke();
@@ -260,15 +260,15 @@ function drawHud(ctx, state, view) {
   ctx.fillStyle = '#e2e8f0';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText(`FUEL ${Math.round(state.ship.fuel)}`, 182, 71);
-  ctx.font = '12px sans-serif';
+  ctx.font = 'bold 15px sans-serif';
   ctx.fillStyle = '#fef08a';
   ctx.fillText(`SALVAGE ${s.salvage} / ${SALVAGE_TO_WIN}`, 24, 92);
   ctx.fillStyle = '#f0abfc';
-  ctx.fillText(`◆ CRYSTAL ${s.crystal}`, 150, 92);
+  ctx.fillText(`◆ CRYSTAL ${s.crystal}`, 162, 92);
   ctx.fillStyle = '#cbd5e1';
   ctx.fillText(`ANOMALIES ${s.anomaliesScanned.size} / 8   LOG ${s.fragments.length} / 6`, 24, 110);
   ctx.fillStyle = '#a5f3fc';
-  ctx.fillText(`SLINGSHOTS ${state.chain.total}  •  PERFECT ${state.chain.grades.filter((g) => g === 'PERFECT').length}  •  FEATS ${state.feats.unlocked.size} / 15`, 24, 124 - 4);
+  ctx.fillText(`SLINGSHOTS ${state.chain.total}  •  PERFECT ${state.chain.grades.filter((g) => g === 'PERFECT').length}  •  FEATS ${state.feats.unlocked.size} / 15`, 24, 130);
 
   // Storm timer, top centre.
   const left = state.storm ? (STORM_LIMIT_SECONDS - state.storm.elapsed) : STORM_LIMIT_SECONDS;
@@ -283,7 +283,7 @@ function drawHud(ctx, state, view) {
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText('VEIL STORM ARRIVES IN', view.w / 2, 30);
   ctx.fillStyle = urgent ? '#ffffff' : '#f8fafc';
-  ctx.font = 'bold 24px monospace';
+  ctx.font = 'bold 30px monospace';
   ctx.fillText(formatTimer(left), view.w / 2, 56);
 
   // Discovery Log panel, left side under the status panel.
@@ -294,31 +294,31 @@ function drawHud(ctx, state, view) {
   ctx.strokeStyle = 'rgba(148,163,184,0.35)';
   ctx.stroke();
   ctx.fillStyle = '#7dd3fc';
-  ctx.font = 'bold 12px sans-serif';
+  ctx.font = 'bold 13px sans-serif';
   ctx.fillText('DISCOVERY LOG', 24, 178);
-  ctx.font = '11px sans-serif';
+  ctx.font = '13px sans-serif';
   let ly = 196;
   const entries = s.log.slice(0, 7);
   if (entries.length === 0) {
     ctx.fillStyle = '#94a3b8';
     ctx.fillText('No discoveries yet. Fly to a world', 24, ly);
-    ctx.fillText('and press E to scan it.', 24, ly + 15);
+    ctx.fillText('and press E to scan it.', 24, ly + 17);
   }
   for (const entry of entries) {
     ctx.fillStyle = '#e2e8f0';
     const lines = wrapText(ctx, entry, 244);
     for (const line of lines.slice(0, 2)) {
       ctx.fillText(line, 24, ly);
-      ly += 14;
+      ly += 17;
     }
-    ly += 4;
+    ly += 5;
     if (ly > 324) break;
   }
 
   // Scan results panel, when a ping just fired.
   if (state.scanResults && state.scanResults.length > 0 && state.scanAge < 6) {
     const panelW = 300;
-    const panelH = 24 + state.scanResults.slice(0, 5).length * 34;
+    const panelH = 24 + state.scanResults.slice(0, 5).length * 36;
     const px = view.w - panelW - 14;
     const py = 12;
     ctx.fillStyle = 'rgba(6,10,24,0.82)';
@@ -327,22 +327,22 @@ function drawHud(ctx, state, view) {
     ctx.strokeStyle = '#38bdf8';
     ctx.stroke();
     ctx.fillStyle = '#7dd3fc';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 14px sans-serif';
     ctx.fillText('SCAN PING — REVEALED', px + 12, py + 18);
-    ctx.font = '11px sans-serif';
-    let ry = py + 36;
+    ctx.font = '13px sans-serif';
+    let ry = py + 38;
     for (const item of state.scanResults.slice(0, 5)) {
       ctx.fillStyle = '#e2e8f0';
       if (item.kind === 'world') {
         ctx.fillText(`${item.name} — GRAV ${item.gravity.toFixed(2)}`, px + 12, ry);
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`salvage ${item.salvage}${item.fragment ? '  ◆ Meridian signal' : ''}${item.station ? '  ⛽ refuel' : ''}`, px + 12, ry + 13);
+        ctx.fillText(`salvage ${item.salvage}${item.fragment ? '  ◆ Meridian signal' : ''}${item.station ? '  ⛽ refuel' : ''}`, px + 12, ry + 15);
       } else {
         ctx.fillText(`${item.name} — anomaly`, px + 12, ry);
         ctx.fillStyle = '#94a3b8';
-        ctx.fillText(`crystal ${item.crystal} when scanned`, px + 12, ry + 13);
+        ctx.fillText(`crystal ${item.crystal} when scanned`, px + 12, ry + 15);
       }
-      ry += 34;
+      ry += 36;
     }
   }
 
@@ -400,7 +400,7 @@ function drawTitle(ctx, view) {
   ctx.font = 'bold 20px sans-serif';
   ctx.fillText('▶  PRESS ENTER OR CLICK TO LAUNCH', view.w / 2, view.h * 0.22 + 286);
   ctx.fillStyle = '#94a3b8';
-  ctx.font = '13px sans-serif';
+  ctx.font = '15px sans-serif';
   ctx.fillText('Recover 250 salvage, scan all 8 anomalies, find the 6 Meridian log fragments —', view.w / 2, view.h * 0.22 + 322);
   ctx.fillText('then fly home to Kestrel Home before the storm arrives.', view.w / 2, view.h * 0.22 + 342);
   ctx.restore();
@@ -542,10 +542,12 @@ export function renderGame(ctx, state, view, time) {
   if (state.trail.points.length > 1) {
     ctx.save();
     ctx.lineCap = 'round';
+    ctx.shadowColor = '#38bdf8';
+    ctx.shadowBlur = 10;
     for (let i = 1; i < state.trail.points.length; i++) {
       const a = i / state.trail.points.length;
       ctx.strokeStyle = `rgba(56,189,248,${0.15 + a * 0.75})`;
-      ctx.lineWidth = 1 + a * 3;
+      ctx.lineWidth = 2 + a * 6;
       ctx.beginPath();
       ctx.moveTo(state.trail.points[i - 1].x, state.trail.points[i - 1].y);
       ctx.lineTo(state.trail.points[i].x, state.trail.points[i].y);
