@@ -122,8 +122,11 @@ export function shotSurvey(seed) {
   state.feats.unlocked.add('first-survey');
   state.feats.unlocked.add('half-charted');
   logOpeningLines(state);
-  state.ship.x = spire.x + 260;
-  state.ship.y = spire.y + 120;
+  // Ship tucked inside Cinder Spire's gravity ring (ring 190, planet
+  // radius 48): ~150 px from the centre, so planet + ring + ship sit in
+  // one dense frame instead of a sparse scan circle.
+  state.ship.x = spire.x + 120;
+  state.ship.y = spire.y + 90;
   state.ship.vx = 40;
   state.ship.vy = -20;
   state.ship.angle = Math.atan2(state.ship.vy, state.ship.vx);
